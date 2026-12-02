@@ -16,6 +16,7 @@
 #include "ui.h"
 #include "blocks.h"
 #include "boss.h"
+#include "skybox.h"
 #include "music.h"
 
 using namespace std;
@@ -306,6 +307,7 @@ int main(int argc, char** argv)
 
 	//--- 랜덤 블럭 소환
 	InitBlocks(50);
+	InitSkybox();
 	boss.Init(shaderProgramID);
 
 	//--- 콜백 함수 등록
@@ -535,6 +537,9 @@ GLvoid drawScene()
 	glUniform1f(shininessLocation, 32.0f); // 반사 세기 / 32, 64, 128
 
 	glm::mat4 proj = projection;
+
+	//--- 스카이박스 (플레이어를 따라다니는 큐브, 가장 먼저 그려 배경 역할)
+	DrawSkybox(shaderProgramID, proj, view, glm::vec3(glm::inverse(view)[3]), 40.0f);
 
 	glm::mat4 mvp;     // 도형
 	glm::mat4 mvpAxis = proj * view * centerMat; // 축

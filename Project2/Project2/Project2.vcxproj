@@ -145,6 +145,7 @@
     <ClCompile Include="mouse_move.cpp" />
     <ClCompile Include="music.cpp" />
     <ClCompile Include="player.cpp" />
+    <ClCompile Include="skybox.cpp" />
     <ClCompile Include="blocks.cpp" />
     <ClCompile Include="ui.cpp" />
   </ItemGroup>
