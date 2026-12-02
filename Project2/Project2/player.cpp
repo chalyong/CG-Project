@@ -17,8 +17,13 @@ namespace {
 			&& fabsf(pz - b.z) < b.d * 0.5f + PLAYER_HALF;
 	}
 
-	//--- 해당 위치로 이동했을 때 블럭에 부딪히는지 (발이 상판보다 낮을 때만)
-	bool CollidesAt(float px, float pz, float feetY)
+	//--- 맵 경계(벽) 판정: +/- MAP_LIMIT 밖으로는 나갈 수 없다
+	bool OutOfMap(float px, float pz)
+	{
+		return px < -Player::MAP_LIMIT || px > Player::MAP_LIMIT || pz < -Player::MAP_LIMIT || pz > Player::MAP_LIMIT;
+	}
+
+bool CollidesAt(float px, float pz, float feetY)
 	{
 		for (const Block& b : GetBlocks()) {
 			float top = BLOCK_BASE_Y + b.h;
@@ -92,8 +97,8 @@ void Player::Update(int dirF, int dirS, float yaw, float dt)
 	Move(dirF, dirS, yaw, dt);
 	float dx = x - oldX, dz = z - oldZ;
 	x = oldX; z = oldZ;
-	if (!CollidesAt(oldX + dx, oldZ, feet)) x = oldX + dx;
-	if (!CollidesAt(x, oldZ + dz, feet)) z = oldZ + dz;
+	if (!CollidesAt(oldX + dx, oldZ, feet) && !OutOfMap(oldX + dx, oldZ)) x = oldX + dx;
+	if (!CollidesAt(x, oldZ + dz, feet) && !OutOfMap(x, oldZ + dz)) z = oldZ + dz;
 
 	//--- 중력 적용
 	float prevY = y;

@@ -26,6 +26,7 @@ public:
 	static constexpr float GRAVITY = 18.0f;
 	static constexpr float JUMP_POWER = 7.0f;
 	static constexpr float GROUND_Y = 0.0f;
+	static constexpr float MAP_LIMIT = 95.0f;    // 맵 경계 (boss.cpp MAP_LIMIT과 동일)
 	static constexpr float JUMP_HEIGHT = JUMP_POWER * JUMP_POWER / (2.0f * GRAVITY);   // 점프 최고 높이 (약 1.36)
 
 	float vy;
