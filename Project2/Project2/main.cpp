@@ -45,7 +45,7 @@ bool keyShift = false;
 SwordBoss boss;
 
 enum GameMode { MODE_TITLE, MODE_PLAY, MODE_END };
-GameMode gameMode = MODE_PLAY; // 현재 게임 모드 / 시작시 TITLE 이어야 하나, 개발 편의상 PLAY로 시작
+GameMode gameMode = MODE_TITLE; // 현재 게임 모드 / 시작시 TITLE 이어야 하나, 개발 편의상 PLAY로 시작
 bool pendingStart = false;   // TITLE, END	-> PLAY 요청
 bool pendingTitle = false;   // END, PLAY	-> TITLE 요청
 bool pendingGameOver = false; // PLAY -> END 요청
