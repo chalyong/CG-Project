@@ -55,4 +55,5 @@ public:
 	float GetSkillProgress() const;                // 정지 진행률 0~1 (카메라 공전용)
 	void TakeDamage(float amount);
 	void Draw(GLuint mainProgram, const glm::mat4& proj, const glm::mat4& view);
+	void ManaFull();
 };

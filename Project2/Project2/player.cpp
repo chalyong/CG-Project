@@ -249,3 +249,8 @@ float Player::GetSkillProgress() const
 	float p = skillTimer / SKILL_FREEZE_TIME;
 	return (p > 1.0f) ? 1.0f : p;   // 프레임 오버런 방지 -> 정확히 1바퀴
 }
+
+void Player::ManaFull()
+{
+	mana = maxMana;
+}
