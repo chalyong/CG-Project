@@ -14,3 +14,9 @@ constexpr float BLOCK_BASE_Y = -1.0f;
 
 void InitBlocks(int count);
 const std::vector<Block>& GetBlocks();
+
+//--- 범위 내 블럭 파괴 (지연 삭제: RequestBlockRemoval은 표시만, FlushBlockRemovals에서 실제 삭제)
+void RequestBlockRemoval(float cx, float cz);          // 원형 범위 내 블럭 파괴 요청
+void FlushBlockRemovals();                            // 요청된 블럭을 실제 삭제
+void RemoveBlocksInSector(float cx, float cz, float dirYaw, float halfAngle, float radius);
+void RemoveBlocksInRect(float cx, float cz, float dirYaw, float length, float halfW);

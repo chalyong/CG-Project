@@ -250,6 +250,7 @@ glm::mat4 SkillCamera(const glm::vec3& playerPos, float progress01)
 void ResetGame() {
 	player.Reset();
 	ResetMouseMove();
+	InitBlocks(50);
 	keyW = keyS = keyA = keyD = false;
 	dir_f = dir_s = 0;
 	clicked = 0;
@@ -390,6 +391,7 @@ int main(int argc, char** argv)
 
 		drawScene();
 
+		FlushBlockRemovals();
 		// 게임 오버, 타이틀에서 게임 모드로 이동
 		if (pendingHelp) {
 			gameMode = MODE_HELP;

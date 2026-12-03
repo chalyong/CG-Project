@@ -47,7 +47,10 @@ namespace {
 	const float SLAM_RADIUS   = 5.0f;
 	const float SLAM_DAMAGE   = 30.0f;
 	const float SLAM_JUMP_H   = 2.6f;   // 보스가 뛰어오르는 높이
-	const float SLAM_DODGE_H  = 0.6f;   // 플레이어 발이 이 높이보다 높으면 회피
+	const float SLAM_DODGE_H  = 0.6f;
+
+	const float BLOCK_BREAK_MARGIN = 0.2f;
+
 
 	// 파트별 크기
 	const glm::vec3 PART_SIZE[] = {
@@ -614,6 +617,8 @@ float SwordBoss::CheckHit(float px, float py, float pz)
 
 	switch (pattern) {
 	case Pattern::FAN_SLASH:
+		RemoveBlocksInSector(atkX, atkZ, atkYaw, FAN_HALF_DEG * PI / 180.0f,
+			FAN_RADIUS * (1.0f + BLOCK_BREAK_MARGIN));
 		if (!hitApplied && HitSector(atkX, atkZ, atkYaw, FAN_HALF_DEG * PI / 180.0f, FAN_RADIUS, px, pz)) {
 			hitApplied = true;
 			return FAN_DAMAGE;
@@ -621,6 +626,8 @@ float SwordBoss::CheckHit(float px, float py, float pz)
 		break;
 	case Pattern::DASH:
 		// 시작점 ~ 현재 보스 위치까지 지나간 경로 안에 있으면 맞음
+		RemoveBlocksInRect(atkX, atkZ, atkYaw, dashTravel + BOSS_RADIUS,
+			DASH_HALF_W * (1.0f + BLOCK_BREAK_MARGIN));
 		if (!hitApplied && HitRect(atkX, atkZ, atkYaw, dashTravel + BOSS_RADIUS, DASH_HALF_W, px, pz)) {
 			hitApplied = true;
 			return DASH_DAMAGE;
@@ -630,12 +637,15 @@ float SwordBoss::CheckHit(float px, float py, float pz)
 		if (HitCircle(atkX, atkZ, WHIRL_RADIUS, px, pz)) {
 			if (tickTimer <= 0.0f) {
 				tickTimer = WHIRL_TICK;
+				RemoveBlocksInSector(atkX, atkZ, 0.0f, PI,
+					WHIRL_RADIUS * (1.0f + BLOCK_BREAK_MARGIN));
 				return WHIRL_DAMAGE;
 			}
 		}
 		break;
 	case Pattern::SLAM:
 		// 충격파: 점프 중이면 회피
+		RemoveBlocksInSector(atkX, atkZ, 0.0f, PI, SLAM_RADIUS * (1.0f + BLOCK_BREAK_MARGIN));
 		if (!hitApplied && feet < SLAM_DODGE_H && HitCircle(atkX, atkZ, SLAM_RADIUS, px, pz)) {
 			hitApplied = true;
 			return SLAM_DAMAGE;

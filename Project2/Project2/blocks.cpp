@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <algorithm>
 
 namespace {
 	std::vector<Block> g_blocks;
@@ -73,4 +74,76 @@ void InitBlocks(int count)
 const std::vector<Block>& GetBlocks()
 {
 	return g_blocks;
+}
+namespace {
+	std::vector<int> g_pendingRemovals;   // 파괴 요청된 블럭 인덱스
+
+	bool InCircle(float cx, float cz, float r, float bx, float bz)
+	{
+		float dx = bx - cx, dz = bz - cz;
+		return dx * dx + dz * dz < r * r;
+	}
+
+	bool InSector(float cx, float cz, float dirYaw, float halfAngle, float r, float bx, float bz)
+	{
+		float dx = bx - cx, dz = bz - cz;
+		float d = sqrtf(dx * dx + dz * dz);
+		if (d > r) return false;
+		if (d < 1e-4f) return true;
+		float cosA = (dx * sinf(dirYaw) + dz * cosf(dirYaw)) / d;
+		return cosA >= cosf(halfAngle);
+	}
+
+	bool InRect(float cx, float cz, float dirYaw, float length, float halfW, float bx, float bz)
+	{
+		float fx = sinf(dirYaw), fz = cosf(dirYaw);
+		float dx = bx - cx, dz = bz - cz;
+		float along = dx * fx + dz * fz;
+		float side = dx * -fz + dz * fx;
+		return along >= 0.0f && along <= length && fabsf(side) <= halfW;
+	}
+
+	void RequestRemoval(int index)
+	{
+		if (index < 0 || index >= (int)g_blocks.size()) return;
+		for (int i : g_pendingRemovals) if (i == index) return;   // 중복 요청 방지
+		g_pendingRemovals.push_back(index);
+	}
+}
+
+void RemoveBlocksInSector(float cx, float cz, float dirYaw, float halfAngle, float radius)
+{
+	for (int i = 0; i < (int)g_blocks.size(); ++i) {
+		if (InSector(cx, cz, dirYaw, halfAngle, radius, g_blocks[i].x, g_blocks[i].z))
+			RequestRemoval(i);
+	}
+}
+
+void RemoveBlocksInRect(float cx, float cz, float dirYaw, float length, float halfW)
+{
+	for (int i = 0; i < (int)g_blocks.size(); ++i) {
+		if (InRect(cx, cz, dirYaw, length, halfW, g_blocks[i].x, g_blocks[i].z))
+			RequestRemoval(i);
+	}
+}
+
+void RequestBlockRemoval(float cx, float cz)
+{
+	for (int i = 0; i < (int)g_blocks.size(); ++i) {
+		if (InCircle(cx, cz, 1.0f, g_blocks[i].x, g_blocks[i].z))
+			RequestRemoval(i);
+	}
+}
+
+void FlushBlockRemovals()
+{
+	if (g_pendingRemovals.empty()) return;
+
+	//--- 인덱스 역순으로 삭제해야 인덱스가 밀리지 않는다
+	std::sort(g_pendingRemovals.begin(), g_pendingRemovals.end(), std::greater<int>());
+	for (int idx : g_pendingRemovals) {
+		if (idx >= 0 && idx < (int)g_blocks.size())
+			g_blocks.erase(g_blocks.begin() + idx);
+	}
+	g_pendingRemovals.clear();
 }
