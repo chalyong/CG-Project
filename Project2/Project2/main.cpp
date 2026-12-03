@@ -44,9 +44,12 @@ bool keyShift = false;
 
 SwordBoss boss;
 
-enum GameMode { MODE_TITLE, MODE_PLAY, MODE_END };
+enum GameMode { MODE_TITLE, MODE_HELP, MODE_PLAY, MODE_END };
 GameMode gameMode = MODE_TITLE; // 현재 게임 모드 / 시작시 TITLE 이어야 하나, 개발 편의상 PLAY로 시작
-bool pendingStart = false;   // TITLE, END	-> PLAY 요청
+bool pendingStart = false;
+bool pendingHelp = false;    // TITLE -> HELP (조작 안내) 요청
+float helpTimer = 0.0f;       // HELP 진입 후 경과 시간 (키 입력 무시 구간)
+const float HELP_MIN_TIME = 1.0f;   // 안내 화면 최소 표시 시간   // TITLE, END	-> PLAY 요청
 bool pendingTitle = false;   // END, PLAY	-> TITLE 요청
 bool pendingGameOver = false; // PLAY -> END 요청
 float fadeAlpha = 0.0f;        // 모드 전환 페이드 (1 = 검은 화면)
@@ -141,7 +144,7 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
 		//ESC - 종료
 		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) glfwSetWindowShouldClose(window, GLFW_TRUE);
 		//ENTER / SPACE - 게임 시작
-		if ((key == GLFW_KEY_ENTER || key == GLFW_KEY_SPACE) && action == GLFW_PRESS) pendingStart = true;
+		if ((key == GLFW_KEY_ENTER || key == GLFW_KEY_SPACE) && action == GLFW_PRESS) pendingHelp = true;
 	}
 	if (gameMode == MODE_PLAY) {
 		//SPACE - 점프
@@ -154,6 +157,11 @@ void KeyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
 		}
 		//ESC - TITLE 화면
 		if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) pendingTitle = true;
+	}
+	if (gameMode == MODE_HELP) {
+		//ENTER / SPACE - 게임 시작 (안내 화면을 1초 본 뒤에만 입력 받음)
+		if (helpTimer < HELP_MIN_TIME) return;
+		if ((key == GLFW_KEY_ENTER || key == GLFW_KEY_SPACE) && action == GLFW_PRESS) pendingStart = true;
 	}
 	if (gameMode == MODE_END) {
 		//R - 게임 재시작
@@ -179,7 +187,7 @@ void MouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
 		}
 
 		if (gameMode == MODE_TITLE) {
-			pendingStart = true;            // 타이틀: 아무 곳이나 클릭 -> 게임 시작
+			pendingHelp = true;              // 타이틀: 아무 곳이나 클릭 -> 조작 안내
 		}
 		else if (gameMode == MODE_END) {
 			// retry 버튼 영역 (DrawEndScreen과 같은 좌표)
@@ -330,7 +338,7 @@ int main(int argc, char** argv)
 			CenterCursor(window);           // 스킬 정지 중: 커서만 중앙 유지
 		}
 		else {
-			ClearMouseMoveDelta();          // TITLE/END: 커서는 자유, 잔여 이동량은 버림
+			ClearMouseMoveDelta();          // TITLE/HELP/END: 커서는 자유, 잔여 이동량은 버림
 		}
 
 		double now = glfwGetTime();
@@ -346,6 +354,10 @@ int main(int argc, char** argv)
 		bool focused = glfwGetWindowAttrib(window, GLFW_FOCUSED) != 0;
 		if (!focused) {              // 창이 포커스를 잃으면 눌린 키 해제
 			keyW = keyS = keyA = keyD = false;
+		}
+
+		if (gameMode == MODE_HELP) {
+			helpTimer += dt;   // 안내 화면 표시 경과 시간
 		}
 
 		if (gameMode == MODE_PLAY) {
@@ -379,6 +391,11 @@ int main(int argc, char** argv)
 		drawScene();
 
 		// 게임 오버, 타이틀에서 게임 모드로 이동
+		if (pendingHelp) {
+			gameMode = MODE_HELP;
+			helpTimer = 0.0f;   // 입력 무시 구간 시작
+			pendingHelp = false;
+		}
 		if (pendingStart) {
 			ResetGame();
 			gameMode = MODE_PLAY;
@@ -594,7 +611,10 @@ GLvoid drawScene()
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_CULL_FACE);
 	switch (gameMode) {
-	case MODE_TITLE: 
+	case MODE_HELP:
+	DrawHowToPlay((float)width, (float)height);
+	break;
+		case MODE_TITLE: 
 		DrawTitleScreen((float)width, (float)height);
 		break;
 	case MODE_PLAY:  

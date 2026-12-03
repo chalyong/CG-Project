@@ -22,6 +22,7 @@ namespace {
 	GLuint texClear = 0;
 	GLuint texOver = 0;
 	GLuint texRetry = 0;
+	GLuint texHowTo = 0;
 
 	GLint uProjLoc = -1;
 	GLint uRectLoc = -1;
@@ -215,6 +216,7 @@ void InitUI()
 	texClear = LoadTexture("Image/clear_screen.png");
 	texOver = LoadTexture("Image/over_screen.png");
 	texRetry = LoadTexture("Image/retry_button.png");
+	texHowTo = LoadTexture("Image/key_tuto_text.png");
 
 	//--- 단위 사각형 (0,0) ~ (1,1) 두 개의 삼각형
 	float quad[] = {
@@ -270,6 +272,26 @@ void DrawUI(float screenW, float screenH,
 	EndUI();
 }
 
+//--- 조작 안내 패널: 정사각 박스(알파 0.3) 안에 텍스트 이미지
+void DrawHowToPlay(float w, float h)
+{
+	if (uiProgramID == 0) return;
+
+	BeginUI(w, h);
+
+	// 정사각 박스 (화면 중앙, 알파 0.3)
+	const float boxSize = 620.0f;
+	float bx = (w - boxSize) * 0.5f;
+	float by = (h - boxSize) * 0.5f;
+	DrawBox(bx, by, boxSize, boxSize, 0.0f, 0.0f, 0.0f, 0.3f);
+
+	// 텍스트 이미지 (박스 안쪽, 좌우 중앙 정렬)
+	const float textW = 520.0f;
+	const float textH = textW * 524.0f / 729.0f;   // 원본 비율(729x524) 유지
+	DrawImage((w - textW) * 0.5f, by + 30.0f, textW, textH, texHowTo);
+
+	EndUI();
+}
 void DrawTitleScreen(float w, float h)
 {
 	if (uiProgramID == 0) return;

@@ -15,6 +15,9 @@ void DrawImage(float x, float y, float w, float h, unsigned int texture);
 
 //--- 모드별 화면
 void DrawTitleScreen(float screenW, float screenH);
+
+//--- 조작 안내 패널 (정사각 박스 알파 0.3 + 텍스트 이미지)
+void DrawHowToPlay(float screenW, float screenH);
 void DrawEndScreen(float screenW, float screenH, bool clear);
 
 //--- 모드 전환 페이드 (검은 전면)
